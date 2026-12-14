@@ -112,6 +112,8 @@ To determine what happens when a job is queued, you can set Que's mode. There ar
 
 **If you're using ActiveRecord to dump your database's schema, [set your schema_format to :sql](http://guides.rubyonrails.org/migrations.html#types-of-schema-dumps) so that Que's table structure is managed correctly.** (You can use schema_format as :ruby if you want but keep in mind this is highly advised against, as some parts of Que will not work.)
 
+If you run Que behind PgBouncer or with a separate advisory-lock database (`ActiveRecordWithLock`), read the docs on [using PgBouncer](https://github.com/chanks/que/blob/master/docs/using_pgbouncer.md), including how to disable prepared statements for the adapter.
+
 
 ## Related Projects
 

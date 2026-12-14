@@ -29,6 +29,31 @@ RSpec.describe Que::Adapters::ActiveRecordWithLock, :active_record_with_lock do
     end
   end
 
+  describe "#prepared_statements?" do
+    def build(**opts)
+      described_class.new(job_connection_pool: JobRecord.connection_pool,
+                          lock_connection_pool: LockDatabaseRecord.connection_pool,
+                          **opts)
+    end
+
+    after { Que.disable_prepared_statements = false }
+
+    it "defers to Que.disable_prepared_statements by default" do
+      expect(build.prepared_statements?).to be(true)
+      Que.disable_prepared_statements = true
+      expect(build.prepared_statements?).to be(false)
+    end
+
+    it "can be disabled per adapter" do
+      expect(build(prepared_statements: false).prepared_statements?).to be(false)
+    end
+
+    it "can be enabled per adapter despite the global flag" do
+      Que.disable_prepared_statements = true
+      expect(build(prepared_statements: true).prepared_statements?).to be(true)
+    end
+  end
+
   describe ".lock_job_with_lock_database" do
     subject(:lock_job) { adapter.lock_job_with_lock_database("default", 0) }
 
