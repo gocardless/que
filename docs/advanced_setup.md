@@ -103,4 +103,6 @@ Que.mode = :sync
 
 Be sure to read the docs on [managing workers](https://github.com/chanks/que/blob/master/docs/managing_workers.md) for more information on using the worker pool.
 
+If you use `ActiveRecordWithLock` with PgBouncer, see [Using PgBouncer and a Separate Lock Database](https://github.com/chanks/que/blob/master/docs/using_pgbouncer.md).
+
 You'll also want to set up [logging](https://github.com/chanks/que/blob/master/docs/logging.md) and an [error handler](https://github.com/chanks/que/blob/master/docs/error_handling.md) to track errors raised by jobs.

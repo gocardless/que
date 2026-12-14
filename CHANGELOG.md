@@ -6,6 +6,7 @@
 
 ### Unreleased
 
+*   Add per-adapter `prepared_statements` option (`ActiveRecordWithLock.new(..., prepared_statements: false)` or `adapter.prepared_statements = false`), overriding `Que.disable_prepared_statements`
 *   JobTimeoutError < Interrupt, to avoid accidental rescuing
 *   Change default queue from '' to 'default'
 *   Fix-up metric constant names

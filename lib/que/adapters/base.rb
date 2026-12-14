@@ -16,6 +16,14 @@ module Que
     class Base
       attr_reader :instrumenter
 
+      # Per-adapter override for prepared statements. nil (the default) defers to the
+      # global Que.disable_prepared_statements; true/false force them on/off for this
+      # adapter only. Disable them for connections behind a transaction-pooling
+      # PgBouncer, where a prepared statement may not exist on the next backend.
+      def prepared_statements=(value)
+        @prepared_statements_override = value
+      end
+
       CAST_PROCS = {
         # booleans
         16 => ->(value) {
@@ -46,6 +54,7 @@ module Que
 
       def initialize(_thing = nil)
         @prepared_statements = {}
+        @prepared_statements_override = nil
         @instrumenter = nil
       end
 
@@ -87,6 +96,12 @@ module Que
         )
       end
 
+      def prepared_statements?
+        return !Que.disable_prepared_statements if @prepared_statements_override.nil?
+
+        @prepared_statements_override
+      end
+
       def in_transaction?
         checkout { |conn| conn.transaction_status != ::PG::PQTRANS_IDLE }
       end
@@ -109,7 +124,7 @@ module Que
         checkout do |conn|
           # Prepared statement errors have the potential to foul up the entire
           # transaction, so if we're in one, err on the side of safety.
-          if Que.disable_prepared_statements || in_transaction?
+          if !prepared_statements? || in_transaction?
             return execute_sql(SQL[name], params)
           end
 

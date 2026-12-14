@@ -17,10 +17,14 @@ module Que
         ),
       ].freeze
 
-      def initialize(job_connection_pool:, lock_connection_pool:)
+      # prepared_statements: nil defers to Que.disable_prepared_statements; false disables
+      # them for this adapter (required when the job pool sits behind a transaction-pooling
+      # PgBouncer).
+      def initialize(job_connection_pool:, lock_connection_pool:, prepared_statements: nil)
         @job_connection_pool = job_connection_pool
         @lock_connection_pool = lock_connection_pool
-        super
+        super()
+        self.prepared_statements = prepared_statements
       end
 
       def checkout_activerecord_adapter(&block)
